@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import Dialogo from "./Dialogo";
 import { ETIQUETAS, RECURSOS } from "./configuracion";
+import CampoEnriquecido from "./CampoEnriquecido";
 
 const TIPOS_IMAGEN = ["image/jpeg", "image/png", "image/webp"];
 const MAX_MB = 5;
@@ -57,6 +58,7 @@ function CampoArchivo({ id, archivo, actual, descripcionId, alElegir, alRechazar
 }
 
 function valorInicial(campo, fila, iniciales) {
+  if (campo.limpiarHtml) return limpiarTexto(String(v));
   if (campo.tipo === "archivo") return "";
 
   if (!fila) return iniciales?.[campo.clave] ?? campo.inicial ?? (campo.tipo === "casilla" ? false : "");
@@ -69,7 +71,22 @@ function valorInicial(campo, fila, iniciales) {
   if (campo.tipo === "hora") return String(v).slice(0, 5);
   if (campo.tipo === "fecha") return String(v).slice(0, 10);
   return String(v);
+
+  
 }
+
+function validarCampos(campos, valores) {
+  for (const campo of campos) {
+    if (!campo.validar) continue;
+
+    const mensaje = campo.validar(valores[campo.clave]);
+    if (mensaje) return { campo, mensaje };
+  }
+
+  return null;
+}
+
+
 
 function FormularioAdmin({ recurso, fila, datos, iniciales, alGuardar, alCerrar }) {
   const editando = Boolean(fila);
@@ -180,9 +197,17 @@ function FormularioAdmin({ recurso, fila, datos, iniciales, alGuardar, alCerrar 
         Number(valores[c.clave]) < c.minimo
     );
     if (menorAlMinimo) {
-      setError(`${menorAlMinimo.etiqueta} tiene que ser ${menorAlMinimo.minimo} o más.`);
-      document.getElementById(`${idBase}-${menorAlMinimo.clave}`)?.focus();
+        setError(`${menorAlMinimo.etiqueta} tiene que ser ${menorAlMinimo.minimo} o más.`);
+        document.getElementById(`${idBase}-${menorAlMinimo.clave}`)?.focus();
       return;
+    }
+
+     const invalido = validarCampos(recurso.campos, valores);
+     if (invalido) {
+        setError(invalido.mensaje);
+        document.getElementById(`${idBase}-${invalido.campo.clave}`)?.focus();
+      return;
+
     }
 
     const aviso = recurso.avisoAntesDeGuardar?.(valores, datos);
@@ -230,16 +255,12 @@ function FormularioAdmin({ recurso, fila, datos, iniciales, alGuardar, alCerrar 
 
     let control;
 
-    if (c.tipo === "area") {
+    if (c.tipo === "enriquecido") {
       control = (
-        <textarea
-          {...comunes}
-          rows={3}
-          value={valor}
-          onChange={(e) => cambiar(c.clave, e.target.value)}
-        />
-      );
-    } else if (c.tipo === "opciones") {
+       <CampoEnriquecido id={id} valor={valor} alCambiar={(html) => cambiar(c.clave, html)} />
+        
+       );
+      } else if (c.tipo === "opciones") {
       control = (
         <select {...comunes} value={valor} onChange={(e) => cambiar(c.clave, e.target.value)}>
           {c.opciones.map((o) => (
