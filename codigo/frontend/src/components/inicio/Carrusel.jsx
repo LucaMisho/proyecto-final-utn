@@ -8,7 +8,7 @@ const diapositivas = [
     titulo: "Barrio Cultura",
     subtitulo: "Espacios para compartir, aprender y crecer.",
     boton: "Conocé nuestras actividades",
-    enlace: "#novedades"
+    enlace: "/actividades"
   },
   {
     id: 2,
@@ -25,7 +25,14 @@ const diapositivas = [
     subtitulo: "Construimos oportunidades a través de la cultura.",
     boton: "Conocé más",
     enlace: "#noticias"
+  },
+  {
+    id: 4,
+    imagen: "/carrusel4.webp",
+    titulo: "Un espacio, mil oportunidades",
+    subtitulo: "Donde las ideas se transforman en experiencias y los sueños en proyectos."
   }
+
 ];
 
 function prefiereMenosMovimiento() {
@@ -106,6 +113,7 @@ function Carrusel() {
                 <p>{item.subtitulo}</p>
               </div>
 
+             {item.boton && item.enlace && (
               <a
                 href={item.enlace}
                 className="carrusel-boton"
@@ -113,6 +121,7 @@ function Carrusel() {
               >
                 {item.boton} →
               </a>
+            )}
             </div>
           ))}
         </div>

@@ -8,7 +8,7 @@ const app = express();
 // Configuración de CORS
 const origenesPermitidos = [
     "http://localhost:5173",
-    "https://proyecto-final-utn-sage.vercel.app",
+    "http://localhost:4173",
     "https://barriocultura-envionquequen.vercel.app",
     process.env.FRONTEND_URL
 ]
@@ -110,6 +110,12 @@ app.get("/api/diagnostico", async (req, res) => {
     } catch (e) {
         res.status(500).json({ error: e.message });
     }
+});
+
+
+app.use((err, req, res, next) => {
+  console.error(err);
+  res.status(err.status || 500).json({ error: err.message || "Error interno" });
 });
 
 // Middlewares de manejo de errores

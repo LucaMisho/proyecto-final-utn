@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
+import { resumenPlano } from "../../utils/contenido";
 import "../../styles/Buscar.css";
 
 const API = import.meta.env.VITE_API_URL;
@@ -62,7 +63,7 @@ function Buscar() {
   const total = secciones.reduce((suma, s) => suma + datos[s.clave].length, 0);
 
   return (
-    <section className="buscar">
+    <main className="buscar">
       <header className="buscar-encabezado">
         <span className="buscar-etiqueta">BARRIO CULTURA · ENVIÓN-QUEQUÉN</span>
         <h1>{q.length >= 2 ? <>Resultados para “{q}”</> : "Buscar"}</h1>
@@ -103,7 +104,7 @@ function Buscar() {
                     <h3>
                       <Link to={ruta}>{resaltar(item[texto], q)}</Link>
                     </h3>
-                    <p className="buscar-detalle">{resaltar(item[detalle], q)}</p>
+                    <p className="buscar-detalle">{resaltar(resumenPlano(item[detalle]), q)}</p>
                     <Link to={ruta} className="buscar-ver">Ver más →</Link>
                   </li>
                 );
@@ -112,7 +113,7 @@ function Buscar() {
           </section>
         ))}
       </div>
-    </section>
+    </main>
   );
 }
 

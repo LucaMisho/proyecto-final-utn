@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import Dialogo from "./Dialogo";
 import { ETIQUETAS, RECURSOS } from "./configuracion";
+import CampoEnriquecido from "./CampoEnriquecido";
 
 const TIPOS_IMAGEN = ["image/jpeg", "image/png", "image/webp"];
 const MAX_MB = 5;
@@ -57,6 +58,7 @@ function CampoArchivo({ id, archivo, actual, descripcionId, alElegir, alRechazar
 }
 
 function valorInicial(campo, fila, iniciales) {
+  if (campo.limpiarHtml) return limpiarTexto(String(v));
   if (campo.tipo === "archivo") return "";
 
   if (!fila) return iniciales?.[campo.clave] ?? campo.inicial ?? (campo.tipo === "casilla" ? false : "");
@@ -65,10 +67,43 @@ function valorInicial(campo, fila, iniciales) {
 
   if (campo.tipo === "clave") return "";
   if (campo.tipo === "casilla") return Boolean(v);
+  if (campo.tipo === "sino") return v === true ? "si" : v === false ? "no" : "";
   if (v === null || v === undefined) return "";
   if (campo.tipo === "hora") return String(v).slice(0, 5);
   if (campo.tipo === "fecha") return String(v).slice(0, 10);
   return String(v);
+
+  
+}
+
+function campoVisible(campo, valores) {
+  return !campo.visibleSi || campo.visibleSi(valores);
+}
+
+function validarCampos(campos, valores, fila) {
+  for (const campo of campos) {
+    if (!campo.validar || !campoVisible(campo, valores)) continue;
+
+    const mensaje = campo.validar(valores[campo.clave], fila);
+    if (mensaje) return { campo, mensaje };
+  }
+
+  return null;
+}
+
+
+
+// Junta campos consecutivos que comparten el mismo título de sección
+function agruparPorSeccion(campos) {
+  const grupos = [];
+
+  campos.forEach((c) => {
+    const ultimo = grupos[grupos.length - 1];
+    if (ultimo && ultimo.titulo === (c.seccion ?? null)) ultimo.campos.push(c);
+    else grupos.push({ titulo: c.seccion ?? null, campos: [c] });
+  });
+
+  return grupos;
 }
 
 function FormularioAdmin({ recurso, fila, datos, iniciales, alGuardar, alCerrar }) {
@@ -114,7 +149,7 @@ function FormularioAdmin({ recurso, fila, datos, iniciales, alGuardar, alCerrar 
   function faltantes() {
     return recurso.campos.filter((c) => {
       const obligatorio = c.requerido || (c.requeridoAlCrear && !editando);
-      if (!obligatorio) return false;
+      if (!obligatorio || !campoVisible(c, valores)) return false;
       const v = valores[c.clave];
       return typeof v === "string" ? v.trim() === "" : false;
     });
@@ -127,7 +162,9 @@ function FormularioAdmin({ recurso, fila, datos, iniciales, alGuardar, alCerrar 
       if (c.tipo === "archivo") return;
       const v = valores[c.clave];
 
-      if (c.tipo === "casilla") cuerpo[c.clave] = Boolean(v);
+      if (!campoVisible(c, valores)) cuerpo[c.clave] = null;
+      else if (c.tipo === "casilla") cuerpo[c.clave] = Boolean(v);
+      else if (c.tipo === "sino") cuerpo[c.clave] = v === "si" ? true : v === "no" ? false : null;
       else if (c.tipo === "numero") cuerpo[c.clave] = v === "" ? null : Number(v);
       else if (c.tipo === "relacion") cuerpo[c.clave] = v === "" ? null : Number(v);
       else if (c.tipo === "clave") {
@@ -180,9 +217,17 @@ function FormularioAdmin({ recurso, fila, datos, iniciales, alGuardar, alCerrar 
         Number(valores[c.clave]) < c.minimo
     );
     if (menorAlMinimo) {
-      setError(`${menorAlMinimo.etiqueta} tiene que ser ${menorAlMinimo.minimo} o más.`);
-      document.getElementById(`${idBase}-${menorAlMinimo.clave}`)?.focus();
+        setError(`${menorAlMinimo.etiqueta} tiene que ser ${menorAlMinimo.minimo} o más.`);
+        document.getElementById(`${idBase}-${menorAlMinimo.clave}`)?.focus();
       return;
+    }
+
+     const invalido = validarCampos(recurso.campos, valores, fila);
+     if (invalido) {
+        setError(invalido.mensaje);
+        document.getElementById(`${idBase}-${invalido.campo.clave}`)?.focus();
+      return;
+
     }
 
     const aviso = recurso.avisoAntesDeGuardar?.(valores, datos);
@@ -230,24 +275,38 @@ function FormularioAdmin({ recurso, fila, datos, iniciales, alGuardar, alCerrar 
 
     let control;
 
-    if (c.tipo === "area") {
+    if (c.tipo === "enriquecido") {
       control = (
-        <textarea
-          {...comunes}
-          rows={3}
-          value={valor}
-          onChange={(e) => cambiar(c.clave, e.target.value)}
-        />
-      );
-    } else if (c.tipo === "opciones") {
+       <CampoEnriquecido id={id} valor={valor} alCambiar={(html) => cambiar(c.clave, html)} />
+        
+       );
+      } else if (c.tipo === "opciones") {
       control = (
         <select {...comunes} value={valor} onChange={(e) => cambiar(c.clave, e.target.value)}>
+          {c.opcional && <option value="">Sin especificar</option>}
           {c.opciones.map((o) => (
             <option key={o} value={o}>
               {o}
             </option>
           ))}
         </select>
+      );
+    } else if (c.tipo === "sino") {
+      control = (
+        <select {...comunes} value={valor} onChange={(e) => cambiar(c.clave, e.target.value)}>
+          <option value="">Sin especificar</option>
+          <option value="si">Sí</option>
+          <option value="no">No</option>
+        </select>
+      );
+    } else if (c.tipo === "area") {
+      control = (
+        <textarea
+          {...comunes}
+          rows={c.filas ?? 4}
+          value={valor}
+          onChange={(e) => cambiar(c.clave, e.target.value)}
+        />
       );
     } else if (c.tipo === "relacion") {
       const claveId = RECURSOS.find((x) => x.clave === c.relacion).id;
@@ -334,7 +393,16 @@ function FormularioAdmin({ recurso, fila, datos, iniciales, alGuardar, alCerrar 
           </p>
         )}
 
-        {recurso.campos.map(renderCampo)}
+        {agruparPorSeccion(recurso.campos.filter((c) => campoVisible(c, valores))).map((grupo, i) =>
+          grupo.titulo ? (
+            <fieldset className="admin-seccion" key={`${grupo.titulo}-${i}`}>
+              <legend>{grupo.titulo}</legend>
+              {grupo.campos.map(renderCampo)}
+            </fieldset>
+          ) : (
+            grupo.campos.map(renderCampo)
+          )
+        )}
 
         <div className="admin-botones">
           <button type="button" className="admin-boton admin-boton--secundario" onClick={alCerrar}>

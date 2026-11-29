@@ -1,10 +1,9 @@
-
 import Reveal from "../components/inicio/Reveal";
 import "../styles/Comunidad.css";
 
 function Comunidad() {
   return (
-    <section className="pagina-comunidad">
+    <main className="pagina-comunidad">
       <Reveal className="comunidad-encabezado">
         <h1>Nuestra comunidad</h1>
         <p>
@@ -41,7 +40,7 @@ function Comunidad() {
           </p>
         </article>
       </section>
-    </section>
+    </main>
   );
 }
 

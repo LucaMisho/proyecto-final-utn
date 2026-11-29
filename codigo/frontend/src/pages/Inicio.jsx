@@ -8,10 +8,6 @@ import Novedades from "../components/inicio/Novedades";
 import Noticias from "../components/inicio/Noticias";
 import Sugerencias from "../components/inicio/Sugerencias";
 import Contacto from "../components/inicio/Contacto";
-import SearchBar from "../components/inicio/SearchBar";
-
-import TransicionSeccion from "../components/inicio/TransicionSeccion";
-import "../styles/TransicionSeccion.css";
 
 function SeparadorBurbujas() {
   return (
@@ -25,7 +21,6 @@ function SeparadorBurbujas() {
     </div>
   );
 }
-
 export default function Inicio() {
   useTitulo("");
 
@@ -43,25 +38,16 @@ export default function Inicio() {
   return (
     <>
       <Carrusel />
-<ResumenAdmin />
-      <TransicionSeccion>
+        <ResumenAdmin />
         <QuienesSomos />
         <SeparadorBurbujas />
-
         <Novedades />
-
         <SeparadorBurbujas />
-
         <Noticias />
-
         <SeparadorBurbujas />
-
         <Sugerencias />
-
         <SeparadorBurbujas />
-
         <Contacto />
-      </TransicionSeccion>
     </>
   );
 }

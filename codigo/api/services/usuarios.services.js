@@ -2,7 +2,7 @@ const bcrypt = require("bcryptjs");
 const usuarioRepositorio = require("../data/usuarios.repositorio");
 const { ErrorNoEncontrado, ErrorDeDatos } = require("./errores");
 
-const ROLES = ["USUARIO", "PERSONAL", "ADMINISTRADOR"];
+const ROLES = ["USUARIO", "TALLERISTA", "PERSONAL", "ADMINISTRADOR"];
 
 // La clave puede llegar como "contrasena" o "contraseña"
 function leerClave(datos) {
@@ -109,10 +109,16 @@ async function borrarUsuario(id) {
     return usuarioRepositorio.eliminarUsuario(id);
 }
 
+// Listar usuarios con rol PERSONAL
+async function listarPersonal() {
+    return usuarioRepositorio.listarUsuariosPersonal();
+}
+
 module.exports = {
     listarUsuarios,
     obtenerUsuario,
     crearUsuario,
     actualizarUsuario,
     borrarUsuario,
+    listarPersonal
 };

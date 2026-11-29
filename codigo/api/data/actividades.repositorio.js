@@ -8,7 +8,7 @@ async function crearActividad(datos){
     RETURNING id_actividad, id_taller, id_barrio, nombre, descripcion, to_char(fecha, 'YYYY-MM-DD') AS fecha, estado;
     `;
 
-    const resultado = await pool.query(consulta, [datos.id_taller ?? null, datos.id_barrio ?? null, datos.nombre ?? null, datos.descripcion ?? null, datos.fecha ?? null, datos.estado ?? null]);
+    const resultado = await pool.query(consulta, [datos.id_barrio ?? null, datos.nombre ?? null, datos.descripcion ?? null, datos.fecha ?? null, datos.estado ?? null]);
     return resultado.rows[0];
 }
 
@@ -46,7 +46,7 @@ async function actualizarActividad(id, datos){
     RETURNING id_actividad, id_taller, id_barrio, nombre, descripcion, to_char(fecha, 'YYYY-MM-DD') AS fecha, estado;
     `;
 
-    const resultado = await pool.query(consulta, [datos.id_taller ?? null, datos.id_barrio ?? null, datos.nombre ?? null, datos.descripcion ?? null, datos.fecha ?? null, datos.estado ?? null, id]);
+    const resultado = await pool.query(consulta, [datos.id_barrio ?? null, datos.nombre ?? null, datos.descripcion ?? null, datos.fecha ?? null, datos.estado ?? null, id]);
     return resultado.rows[0] || null;
 
 }

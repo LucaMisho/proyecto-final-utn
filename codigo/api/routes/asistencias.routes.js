@@ -4,18 +4,18 @@ const router = express.Router();
 const asistenciaController = require("../controllers/asistencias.controllers");
 const { autenticarToken, autorizarRol } = require("../middleware/autenticacion");
 
-// Planillas: PERSONAL y ADMINISTRADOR
+// Planillas: TALLERISTA, PERSONAL y ADMINISTRADOR
 router.get(
   "/planilla/:idTaller/:anio/:mes",
   autenticarToken,
-  autorizarRol("PERSONAL", "ADMINISTRADOR"),
+  autorizarRol("TALLERISTA", "PERSONAL", "ADMINISTRADOR"),
   asistenciaController.obtenerPlanilla
 );
 
 router.put(
   "/planilla/:idTaller/:anio/:mes",
   autenticarToken,
-  autorizarRol("PERSONAL", "ADMINISTRADOR"),
+  autorizarRol("TALLERISTA", "PERSONAL", "ADMINISTRADOR"),
   asistenciaController.guardarPlanilla
 );
 
