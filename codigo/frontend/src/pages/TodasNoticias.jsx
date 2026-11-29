@@ -20,7 +20,7 @@ export default function TodasNoticias() {
   return (
     <section className="noticias noticias-pagina banda banda--durazno banda--parallax">
       <div className="noticias-encabezado">
-        <h2>Todas las noticias</h2>
+        <h1>Todas las noticias</h1>
         <p className="noticias-subtitulo">
           Enterate de las novedades de nuestra comunidad.
         </p>

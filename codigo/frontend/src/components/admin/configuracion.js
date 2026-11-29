@@ -1,4 +1,4 @@
-import { calcularEdad, textoDeEdad, validarEdadMinima } from "../../utils/edad";
+import { calcularEdad, textoDeEdad, validarEdadAlumno, validarEdadResponsable } from "../../utils/edad";
 
 // Cómo se muestra cada dato relacionado (por ejemplo, el alumno de una inscripción)
 export const ETIQUETAS = {
@@ -9,7 +9,7 @@ export const ETIQUETAS = {
  personal: (p) => p.username,
 };
 
-export const ROLES = ["USUARIO", "PERSONAL", "ADMINISTRADOR"];
+export const ROLES = ["USUARIO", "TALLERISTA", "PERSONAL", "ADMINISTRADOR"];
 
 function fecha(valor) {
   if (!valor) return "";
@@ -22,6 +22,25 @@ function hora(valor) {
 }
 
 const SI_NO = (v) => (v ? "Sí" : "No");
+
+const GENEROS = ["Femenino", "Masculino", "Otro"];
+const RELACIONES_JEFE_HOGAR = ["Jefe/a", "Cónyuge", "Hijo/a", "Hermano/a", "Nieto/a", "Otro"];
+const TIPOS_ORIGEN = ["Servicio Local", "Escuela", "Centro de salud", "Demanda espontánea", "Otro"];
+const NIVELES_ESCOLARES = ["Inicial", "Primario", "Secundario", "Superior"];
+
+function fechaDeHoy() {
+  const hoy = new Date();
+  const m = String(hoy.getMonth() + 1).padStart(2, "0");
+  const d = String(hoy.getDate()).padStart(2, "0");
+  return `${hoy.getFullYear()}-${m}-${d}`;
+}
+
+// Al editar, la edad solo se controla si la fecha cambió, así no se traban los alumnos ya cargados
+function validarFechaDelAlumno(valor, fila) {
+  if (!valor) return null;
+  if (fila && String(fila.fecha_nacimiento ?? "").slice(0, 10) === valor) return null;
+  return validarEdadAlumno(valor);
+}
 
 export const RECURSOS = [
   {
@@ -69,23 +88,139 @@ export const RECURSOS = [
       { clave: "fecha_nacimiento", titulo: "Edad", mostrar: textoDeEdad },
       { clave: "tiene_beca", titulo: "Beca", mostrar: SI_NO },
       { clave: "colegio", titulo: "Colegio" },
+      { clave: "resp_nombre_apellido", titulo: "Responsable" },
+    ],
+    // Mismos encabezados que pide la importación, para poder exportar y volver a importar
+    columnasExcel: [
+      { titulo: "Nombre", clave: "nombre" },
+      { titulo: "Apellido", clave: "apellido" },
+      { titulo: "DNI", clave: "dni" },
+      { titulo: "Fecha de nacimiento", clave: "fecha_nacimiento", excel: "fecha" },
+      { titulo: "Género", clave: "genero" },
+      { titulo: "Teléfono", clave: "telefono" },
+      { titulo: "Colegio", clave: "colegio" },
+      { titulo: "Beca", clave: "tiene_beca", excel: "sino" },
+      { titulo: "Estudios completos", clave: "estudios_completos", excel: "sino" },
+      { titulo: "Responsable (nombre y apellido)", clave: "resp_nombre_apellido" },
+      { titulo: "Teléfono del responsable", clave: "resp_telefono" },
+      { titulo: "DNI del responsable", clave: "resp_dni" },
+      { titulo: "Parentesco", clave: "resp_parentesco" },
+      { titulo: "Domicilio del responsable", clave: "resp_domicilio" },
+      { titulo: "Fecha de nacimiento del responsable", clave: "resp_fecha_nacimiento", excel: "fecha" },
     ],
     campos: [
-      { clave: "nombre", etiqueta: "Nombre", tipo: "texto", requerido: true },
-      { clave: "apellido", etiqueta: "Apellido", tipo: "texto", requerido: true },
-      { clave: "dni", etiqueta: "DNI", tipo: "texto", requerido: true },
+      { seccion: "Datos del alumno", clave: "nombre", etiqueta: "Nombre", tipo: "texto", requerido: true },
+      { seccion: "Datos del alumno", clave: "apellido", etiqueta: "Apellido", tipo: "texto", requerido: true },
+      { seccion: "Datos del alumno", clave: "dni", etiqueta: "DNI", tipo: "texto", requerido: true },
       {
+        seccion: "Datos del alumno",
         clave: "fecha_nacimiento",
         etiqueta: "Fecha de nacimiento",
         tipo: "fecha",
-        validar: (valor) => validarEdadMinima(valor),
+        validar: validarFechaDelAlumno,
         requeridoAlCrear: true,
-        ayuda: "Sirve para calcular la edad y controlar la edad mínima y máxima de los talleres.",
+        ayuda: "Sirve para calcular la edad. Los alumnos tienen que tener entre 5 y 21 años.",
       },
-      { clave: "telefono", etiqueta: "Teléfono", tipo: "texto" },
-      { clave: "colegio", etiqueta: "Colegio", tipo: "texto" },
-      { clave: "tiene_beca", etiqueta: "Tiene beca", tipo: "casilla", inicial: false },
-      { clave: "estudios_completos", etiqueta: "Estudios completos", tipo: "casilla", inicial: false },
+      { seccion: "Datos del alumno", clave: "genero", etiqueta: "Género", tipo: "opciones", opciones: GENEROS, opcional: true },
+      { seccion: "Datos del alumno", clave: "telefono", etiqueta: "Teléfono", tipo: "texto" },
+      { seccion: "Datos del alumno", clave: "direccion", etiqueta: "Dirección", tipo: "texto" },
+      { seccion: "Datos del alumno", clave: "barrio_residencia", etiqueta: "Barrio", tipo: "texto", inicial: "Quequén" },
+      { seccion: "Datos del alumno", clave: "localidad", etiqueta: "Localidad", tipo: "texto", inicial: "Quequén" },
+
+      {
+        seccion: "Situación social, ambiental y familiar",
+        clave: "situacion_social",
+        etiqueta: "Informe breve",
+        tipo: "area",
+        filas: 6,
+        ayuda: "Situación social, ambiental y familiar del aspirante al programa.",
+      },
+
+      {
+        seccion: "Ingreso al programa",
+        clave: "fecha_inicio_actividad",
+        etiqueta: "Fecha de inicio de actividad",
+        tipo: "fecha",
+        inicial: fechaDeHoy(),
+      },
+      {
+        seccion: "Ingreso al programa",
+        clave: "relacion_jefe_hogar",
+        etiqueta: "Relación con el jefe/a de hogar",
+        tipo: "opciones",
+        opciones: RELACIONES_JEFE_HOGAR,
+        opcional: true,
+      },
+      {
+        seccion: "Ingreso al programa",
+        clave: "origen_tipo",
+        etiqueta: "Origen",
+        tipo: "opciones",
+        opciones: TIPOS_ORIGEN,
+        opcional: true,
+        ayuda: "Quién o qué derivó al alumno al programa.",
+      },
+      { seccion: "Ingreso al programa", clave: "origen_servicio", etiqueta: "Servicio local", tipo: "texto" },
+      { seccion: "Ingreso al programa", clave: "origen_profesional", etiqueta: "Profesional que derivó", tipo: "texto" },
+      { seccion: "Ingreso al programa", clave: "origen_motivo", etiqueta: "Motivo", tipo: "area", filas: 3 },
+
+      { seccion: "Educación", clave: "escolarizado", etiqueta: "¿Asiste actualmente a la escuela?", tipo: "sino" },
+      { seccion: "Educación", clave: "colegio", etiqueta: "Nombre del establecimiento", tipo: "texto" },
+      {
+        seccion: "Educación",
+        clave: "nivel_escolar",
+        etiqueta: "Nivel escolar",
+        tipo: "opciones",
+        opciones: NIVELES_ESCOLARES,
+        opcional: true,
+      },
+      { seccion: "Educación", clave: "anio_escolar", etiqueta: "Año escolar", tipo: "texto", ayuda: "Por ejemplo: 3°." },
+      { seccion: "Educación", clave: "tiene_beca", etiqueta: "Recibe beca de ayuda escolar", tipo: "casilla", inicial: false },
+      {
+        seccion: "Educación",
+        clave: "percibe_auh",
+        etiqueta: "¿Percibe la Asignación Universal por Hijo (ANSES)?",
+        tipo: "sino",
+      },
+      {
+        seccion: "Educación",
+        clave: "motivo_no_estudia",
+        etiqueta: "Si no estudia, ¿por qué no lo hace?",
+        tipo: "area",
+        filas: 3,
+        visibleSi: (valores) => valores.escolarizado === "no",
+      },
+      {
+        seccion: "Educación",
+        clave: "nivel_ultimo_completo",
+        etiqueta: "Nivel escolar último completo",
+        tipo: "opciones",
+        opciones: NIVELES_ESCOLARES,
+        opcional: true,
+      },
+      { seccion: "Educación", clave: "anio_ultimo_completo", etiqueta: "Año escolar último completo", tipo: "texto" },
+      { seccion: "Educación", clave: "estudios_completos", etiqueta: "Estudios completos", tipo: "casilla", inicial: false },
+
+      {
+        seccion: "Responsable adulto",
+        clave: "resp_nombre_apellido",
+        etiqueta: "Nombre y apellido",
+        tipo: "texto",
+        requerido: true,
+        ayuda: "Un alumno no puede cargarse sin adulto responsable.",
+      },
+      { seccion: "Responsable adulto", clave: "resp_telefono", etiqueta: "Teléfono de contacto", tipo: "texto", requerido: true },
+      { seccion: "Responsable adulto", clave: "resp_domicilio", etiqueta: "Domicilio", tipo: "texto" },
+      { seccion: "Responsable adulto", clave: "resp_dni", etiqueta: "DNI", tipo: "texto", requerido: true },
+      { seccion: "Responsable adulto", clave: "resp_parentesco", etiqueta: "Parentesco", tipo: "texto", requerido: true },
+      {
+        seccion: "Responsable adulto",
+        clave: "resp_fecha_nacimiento",
+        etiqueta: "Fecha de nacimiento",
+        tipo: "fecha",
+        validar: (valor) => validarEdadResponsable(valor),
+        ayuda: "Si la completás, el responsable tiene que ser mayor de 18 años.",
+      },
     ],
     nombreDe: (a) => `${a.nombre} ${a.apellido}`,
   },
@@ -192,6 +327,7 @@ export const RECURSOS = [
     ruta: "seguimientos",
     id: "id_seguimiento",
     personal: "pestana",
+    soloLecturaPersonal: true,
     columnas: [
       { clave: "fecha", titulo: "Fecha", mostrar: fecha },
       { clave: "id_alumno", titulo: "Alumno", relacion: "alumnos" },
@@ -230,7 +366,6 @@ export const RECURSOS = [
       { clave: "dia", titulo: "Días" },
       { clave: "hora_inicio", titulo: "Desde", mostrar: hora },
       { clave: "hora_fin", titulo: "Hasta", mostrar: hora },
-      { clave: "cupo", titulo: "Cupo" },
       { clave: "estado", titulo: "Estado" },
     ],
     campos: [
@@ -247,7 +382,6 @@ export const RECURSOS = [
       { clave: "hora_fin", etiqueta: "Hora de fin", tipo: "hora" },
       { clave: "edad_minima", etiqueta: "Edad mínima", tipo: "numero" },
       { clave: "edad_maxima", etiqueta: "Edad máxima", tipo: "numero" },
-      { clave: "cupo", etiqueta: "Cupo", tipo: "numero", requerido: true, minimo: 1 },
   {
     clave: "equipo_disponible",
     etiqueta: "Equipo disponible",
@@ -285,7 +419,6 @@ export const RECURSOS = [
     titulo: "Actividades",
     singular: "actividad",
     ruta: "actividades",
-    id: "id_barrio",
     id: "id_actividad",
     columnas: [
       { clave: "nombre", titulo: "Nombre" },
@@ -402,5 +535,14 @@ export const RECURSOS = [
     },
   ],
   nombreDe: (n) => n.titulo,
+},
+{
+  clave: "estadisticas",
+  titulo: "Estadísticas",
+  vista: "estadisticas",
+  ruta: "estadisticas",
+  id: "id_estadistica",
+  columnas: [],
+  campos: [],
 },
 ];

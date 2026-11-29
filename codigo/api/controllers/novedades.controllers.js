@@ -28,7 +28,7 @@ const listar = async (req, res) => {
     res.status(200).json(await novedadesData.listarNovedades());
   } catch (error) {
     console.error("Error al listar novedades:", error.message);
-    res.status(500).json({ error: "Error interno" });
+    res.status(500).json({ error: "Hubo un problema en el servidor. Probá de nuevo en unos minutos." });
   }
 };
 
@@ -42,7 +42,7 @@ const obtener = async (req, res) => {
     res.status(200).json(novedad);
   } catch (error) {
     console.error("Error al obtener novedad:", error.message);
-    res.status(500).json({ error: "Error interno" });
+    res.status(500).json({ error: "Hubo un problema en el servidor. Probá de nuevo en unos minutos." });
   }
 };
 
@@ -55,7 +55,7 @@ const crear = async (req, res) => {
     res.status(201).json(await novedadesData.crearNovedad(datos));
   } catch (err) {
     console.error("Error al crear novedad:", err.message);
-    res.status(500).json({ error: "Error interno" });
+    res.status(500).json({ error: "Hubo un problema en el servidor. Probá de nuevo en unos minutos." });
   }
 };
 
@@ -77,7 +77,7 @@ const actualizar = async (req, res) => {
     res.status(200).json(novedad);
   } catch (err) {
     console.error("Error al actualizar novedad:", err.message);
-    res.status(500).json({ error: "Error interno" });
+    res.status(500).json({ error: "Hubo un problema en el servidor. Probá de nuevo en unos minutos." });
   }
 };
 
@@ -91,7 +91,7 @@ const eliminar = async (req, res) => {
     res.status(200).json({ mensaje: "Novedad eliminada" });
   } catch (error) {
     console.error("Error al eliminar novedad:", error.message);
-    res.status(500).json({ error: "Error interno" });
+    res.status(500).json({ error: "Hubo un problema en el servidor. Probá de nuevo en unos minutos." });
   }
 };
 

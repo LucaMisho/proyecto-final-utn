@@ -39,7 +39,7 @@ export default function TodasNovedades() {
     <section className="novedades novedades-pagina banda banda--celeste banda--parallax">
       <div className="novedades-encabezado">
         <div>
-          <h2>Todas las novedades</h2>
+          <h1>Todas las novedades</h1>
           <p className="novedades-subtitulo">
             Lo último de nuestros barrios
           </p>

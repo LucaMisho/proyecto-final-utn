@@ -12,7 +12,7 @@ const verMisSugerencias = async (req, res) => {
     res.status(200).json(lista);
   } catch (error) {
     console.error("Error al obtener sugerencias:", error.message);
-    res.status(500).json({ error: "Error interno" });
+    res.status(500).json({ error: "Hubo un problema en el servidor. Probá de nuevo en unos minutos." });
   }
 };
 
@@ -31,7 +31,7 @@ const verPerfil = async (req, res) => {
     res.status(200).json(perfil);
   } catch (error) {
     console.error(error);
-    res.status(500).json({ error: "Error interno del servidor" });
+    res.status(500).json({ error: "Hubo un problema en el servidor. Probá de nuevo en unos minutos." });
   }
 };
 
@@ -89,7 +89,7 @@ const actualizarPerfil = async (req, res) => {
     }
 
     console.error(error);
-    res.status(500).json({ error: "Error interno del servidor" });
+    res.status(500).json({ error: "Hubo un problema en el servidor. Probá de nuevo en unos minutos." });
   }
 };
 

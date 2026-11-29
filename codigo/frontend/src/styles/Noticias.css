@@ -110,7 +110,8 @@
   100% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0); }
 }
 
-.noticias h2 {
+.noticias h2,
+.noticias-pagina h1 {
   margin: 0 0 5px;
   color: var(--violeta-texto);
   font-size: clamp(28px, 4vw, 34px);
@@ -118,7 +119,8 @@
   text-shadow: 0 2px 8px rgba(50, 0, 70, 0.25);
 }
 
-.noticias h2::after {
+.noticias h2::after,
+.noticias-pagina h1::after {
   content: "";
   display: block;
   width: 56px;

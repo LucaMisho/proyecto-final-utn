@@ -1,10 +1,12 @@
 import { useEffect, useState } from "react";
 import Reveal from "../components/inicio/Reveal";
 import API from "../config/api";
+import useTitulo from "../hooks/useTitulo";
 import "../styles/Actividades.css";
 
 
 function Actividades() {
+  useTitulo("Actividades");
   const [actividades, setActividades] = useState([]);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState(false);
@@ -39,7 +41,7 @@ function Actividades() {
   }
 
   return (
-    <main className="pagina-actividades">
+    <div className="pagina-actividades">
       <Reveal className="actividades-encabezado">
         <h1>Actividades</h1>
         <p>
@@ -82,7 +84,7 @@ function Actividades() {
           ))}
         </section>
       )}
-    </main>
+    </div>
   );
 }
 

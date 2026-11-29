@@ -14,6 +14,7 @@ import Comunidad from "./pages/Comunidad";
 import TodasNovedades from "./pages/TodasNovedades";
 import TodasNoticias from "./pages/TodasNoticias";
 import NoticiaDetalle from "./pages/NoticiaDetalle";
+import NoEncontrada from "./pages/NoEncontrada";
 import Buscar from "./components/inicio/Buscar";
 
 import { AvisosProvider } from "./contexto/Avisos";
@@ -45,6 +46,7 @@ function App() {
               
               <Route path="/actividades" element={<Actividades />} />
               <Route path="/comunidad" element={<Comunidad />} />
+              <Route path="*" element={<NoEncontrada />} />
 
             </Route>
           </Routes>

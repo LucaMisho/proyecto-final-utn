@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { resumenPlano } from "../../utils/contenido";
+import useTitulo from "../../hooks/useTitulo";
 import "../../styles/Buscar.css";
 
 const API = import.meta.env.VITE_API_URL;
@@ -35,6 +36,7 @@ function resaltar(texto, q) {
 function Buscar() {
   const [params] = useSearchParams();
   const q = (params.get("q") || "").trim();
+  useTitulo(q.length >= 2 ? `Resultados para ${q}` : "Buscar");
   const [datos, setDatos] = useState(null);
   const [cargando, setCargando] = useState(false);
   const [error, setError] = useState(null);
@@ -63,7 +65,7 @@ function Buscar() {
   const total = secciones.reduce((suma, s) => suma + datos[s.clave].length, 0);
 
   return (
-    <main className="buscar">
+    <div className="buscar">
       <header className="buscar-encabezado">
         <span className="buscar-etiqueta">BARRIO CULTURA · ENVIÓN-QUEQUÉN</span>
         <h1>{q.length >= 2 ? <>Resultados para “{q}”</> : "Buscar"}</h1>
@@ -113,7 +115,7 @@ function Buscar() {
           </section>
         ))}
       </div>
-    </main>
+    </div>
   );
 }
 

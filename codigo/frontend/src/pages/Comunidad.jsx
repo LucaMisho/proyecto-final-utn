@@ -1,9 +1,12 @@
 import Reveal from "../components/inicio/Reveal";
+import useTitulo from "../hooks/useTitulo";
 import "../styles/Comunidad.css";
 
 function Comunidad() {
+  useTitulo("Comunidad");
+
   return (
-    <main className="pagina-comunidad">
+    <div className="pagina-comunidad">
       <Reveal className="comunidad-encabezado">
         <h1>Nuestra comunidad</h1>
         <p>
@@ -40,7 +43,7 @@ function Comunidad() {
           </p>
         </article>
       </section>
-    </main>
+    </div>
   );
 }
 

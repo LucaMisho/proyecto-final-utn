@@ -92,6 +92,9 @@ app.use("/api/sugerencias", sugerenciaRoutes);
 const novedadesRoutes = require("./routes/novedades.routes");
 app.use("/api/novedades", novedadesRoutes);
 
+const estadisticasRoutes = require("./routes/estadisticas.routes");
+app.use("/api/estadisticas", estadisticasRoutes);
+
 // Ruta principal
 app.get("/", (req, res) => {
     res.status(200).json({
@@ -110,12 +113,6 @@ app.get("/api/diagnostico", async (req, res) => {
     } catch (e) {
         res.status(500).json({ error: e.message });
     }
-});
-
-
-app.use((err, req, res, next) => {
-  console.error(err);
-  res.status(err.status || 500).json({ error: err.message || "Error interno" });
 });
 
 // Middlewares de manejo de errores

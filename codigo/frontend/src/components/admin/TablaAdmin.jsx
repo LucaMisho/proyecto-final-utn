@@ -27,7 +27,8 @@ function TablaAdmin({
   const [cambioRol, setCambioRol] = useState(null);
 
   const filas = estado.filas;
-  const puedeEliminar = ["ADMINISTRADOR", "PERSONAL"].includes(sesion.rol);
+  const puedeEliminar = sesion.rol === "ADMINISTRADOR";
+  const soloLectura = Boolean(recurso.soloLecturaPersonal) && sesion.rol !== "ADMINISTRADOR";
 
  async function importar(lista) {
   const resultado = await ejecutar(() =>
@@ -67,7 +68,8 @@ function TablaAdmin({
 }
 
 async function exportar() {
-  const columnas = recurso.columnas.filter((c) => c.tipo !== "imagen" && c.tipo !== "rol");
+  const columnas =
+    recurso.columnasExcel ?? recurso.columnas.filter((c) => c.tipo !== "imagen" && c.tipo !== "rol");
 
   const encabezado = columnas.map((c) => ({
     value: c.titulo,
@@ -78,7 +80,17 @@ async function exportar() {
 
   const cuerpo = visibles.map((fila) =>
     columnas.map((c) => {
-      const texto = textoDeCelda(fila, c);
+      if (c.excel === "fecha") {
+        const [anio, mes, dia] = String(fila[c.clave] ?? "").slice(0, 10).split("-").map(Number);
+        if (!anio) return { type: String, value: undefined };
+        return { type: Date, value: new Date(anio, mes - 1, dia, 12), format: "dd/mm/yyyy" };
+      }
+
+      if (c.excel === "sino") return { type: String, value: fila[c.clave] ? "sí" : "no" };
+
+      const texto = recurso.columnasExcel
+        ? String(fila[c.clave] ?? "")
+        : textoDeCelda(fila, c);
       return { type: String, value: texto === "" ? undefined : texto };
     })
   );
@@ -236,7 +248,7 @@ async function exportar() {
                   {c.titulo}
                 </th>
               ))}
-              <th scope="col">Acciones</th>
+              {!soloLectura && <th scope="col">Acciones</th>}
             </tr>
           </thead>
           <tbody>
@@ -248,6 +260,7 @@ async function exportar() {
                   {recurso.columnas.map((c) => (
                     <td key={c.clave}>{celda(fila, c)}</td>
                   ))}
+                  {!soloLectura && (
                   <td>
                     <div className="admin-acciones">
                       <button
@@ -275,6 +288,7 @@ async function exportar() {
                       )}
                     </div>
                   </td>
+                  )}
                 </tr>
               );
             })}
@@ -296,7 +310,7 @@ async function exportar() {
           />
         </label>
 
-        {!recurso.sinAgregar && (
+        {!recurso.sinAgregar && !soloLectura && (
           <button type="button" className="admin-boton" onClick={() => setFormulario({ fila: null })}>
             Agregar {recurso.singular}
           </button>
@@ -322,6 +336,10 @@ async function exportar() {
   </button>
 )}
       </div>
+
+      {soloLectura && (
+        <p className="admin-mensaje">Podés ver los {recurso.titulo.toLowerCase()}, pero no modificarlos.</p>
+      )}
 
       {contenido()}
 

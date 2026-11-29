@@ -5,6 +5,7 @@ import { useAvisos } from "../contexto/Avisos";
 import useTitulo from "../hooks/useTitulo";
 import TablaAdmin from "../components/admin/TablaAdmin";
 import PlanillaAsistencias from "../components/admin/PlanillaAsistencias";
+import Estadisticas from "../components/admin/Estadisticas";
 import { RECURSOS, ETIQUETAS } from "../components/admin/configuracion";
 import { pedir, ErrorDeSesion } from "../components/admin/pedir";
 import "../styles/Admin.css";
@@ -19,7 +20,7 @@ function Admin() {
   const navigate = useNavigate();
 
   const [activa, setActiva] = useState(() =>
-    usuario?.rol === "PERSONAL" ? "asistencias" : RECURSOS[0].clave
+    ["PERSONAL", "TALLERISTA"].includes(usuario?.rol) ? "asistencias" : RECURSOS[0].clave
   );
   const [datos, setDatos] = useState(() =>
     Object.fromEntries(RECURSOS.map((r) => [r.clave, ESTADO_INICIAL]))
@@ -28,16 +29,16 @@ function Admin() {
 
   const esAdministrador = usuario?.rol === "ADMINISTRADOR";
   const esPersonal = usuario?.rol === "PERSONAL";
-  const puedeEntrar = esAdministrador || esPersonal;
+  const esTallerista = usuario?.rol === "TALLERISTA";
+  const puedeEntrar = esAdministrador || esPersonal || esTallerista;
 
-  // El administrador ve todas las secciones; el personal solo las que su rol puede usar.
-  const recursosVisibles = useMemo(
-    () =>
-      esAdministrador
-        ? RECURSOS.filter((recurso) => !recurso.oculto)
-        : RECURSOS.filter((recurso) => recurso.personal === "pestana"),
-    [esAdministrador]
-  );
+  // El administrador ve todas las secciones; el personal solo las que su rol puede usar
+  // y el tallerista únicamente la planilla de asistencias.
+  const recursosVisibles = useMemo(() => {
+    if (esAdministrador) return RECURSOS.filter((recurso) => !recurso.oculto);
+    if (esTallerista) return RECURSOS.filter((recurso) => recurso.vista === "planilla");
+    return RECURSOS.filter((recurso) => recurso.personal === "pestana");
+  }, [esAdministrador, esTallerista]);
 
   useEffect(() => {
     if (!puedeEntrar) return;
@@ -84,15 +85,14 @@ function Admin() {
   useEffect(() => {
     if (!puedeEntrar) return;
     RECURSOS.forEach((r) => {
+      if (r.vista === "estadisticas") return;
       const leePersonal = r.personal === "datos" || (r.personal === "pestana" && r.vista !== "planilla");
-      if (esAdministrador || leePersonal) cargar(r.clave);
+      if (esAdministrador || (esPersonal && leePersonal)) cargar(r.clave);
     });
-  }, [puedeEntrar, esAdministrador, cargar]);
+  }, [puedeEntrar, esAdministrador, esPersonal, cargar]);
 
   function alCambiar(clave) {
     cargar(clave);
-    // Las vacantes de un taller dependen de sus inscripciones
-    if (clave === "inscripciones") cargar("talleres");
   }
 
   function etiquetaDe(relacion, id) {
@@ -145,6 +145,7 @@ function Admin() {
   const recursoActivo =
     recursosVisibles.find((r) => r.clave === activa) ?? recursosVisibles[0];
   const usaPlanilla = recursoActivo.vista === "planilla";
+  const usaEstadisticas = recursoActivo.vista === "estadisticas";
 
   const tablaAdmin = (
     <TablaAdmin
@@ -196,7 +197,9 @@ function Admin() {
       >
         <h2 tabIndex={-1}>{recursoActivo.titulo}</h2>
 
-        {usaPlanilla ? (
+        {usaEstadisticas ? (
+          <Estadisticas token={token} avisar={avisar} alFallarSesion={fallarSesion} />
+        ) : usaPlanilla ? (
           <>
             <PlanillaAsistencias
               token={token}

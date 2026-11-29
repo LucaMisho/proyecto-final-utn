@@ -56,7 +56,7 @@ async function borrar(req, res) {
     }
 }
 
-async function importarAlumnos(req, res, next) {
+async function importarAlumnos(req, res) {
     try {
         const cuerpo = req.body;
         const lista = Array.isArray(cuerpo)
@@ -70,7 +70,7 @@ async function importarAlumnos(req, res, next) {
         const resultado = await alumnoService.importarAlumnos(lista);
         res.status(201).json(resultado);
     } catch (err) {
-        next(err);
+        responderError(res, err);
     }
 }
 

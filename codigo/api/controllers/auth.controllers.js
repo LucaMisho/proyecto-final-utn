@@ -23,7 +23,7 @@ async function iniciarSesion(req, res) {
 }
 // Registrar
 
-async function registrar(req, res, next) {
+async function registrar(req, res) {
     try {
         // Crear usuario
         const usuario = await authService.registrar(req.body);
@@ -57,7 +57,7 @@ async function registrar(req, res, next) {
         }
 
     } catch (error) {
-        next(error);
+        responderError(res, error);
     }
 }
 

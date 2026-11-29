@@ -25,9 +25,17 @@ function manejarErrores(err, req, res, next) {
         return next(err);
     }
 
+    if (err.type === "entity.parse.failed") {
+        return res.status(400).json({ error: "Los datos enviados no tienen un formato válido" });
+    }
+
+    if (err.type === "entity.too.large") {
+        return res.status(413).json({ error: "Los datos enviados son demasiado grandes" });
+    }
+
     res.status(err.status || err.statusCode || 500).json({
         error: err.status && err.status < 500
-        ? err.message : 'Error interno del servidor'
+        ? err.message : 'Hubo un problema en el servidor. Probá de nuevo en unos minutos.'
     });
 }
 
@@ -69,7 +77,7 @@ function responderError(res, error) {
     }
 
     console.error(error);
-    res.status(500).json({ error: "Error interno del servidor" });
+    res.status(500).json({ error: "Hubo un problema en el servidor. Probá de nuevo en unos minutos." });
 }
 
 module.exports = {

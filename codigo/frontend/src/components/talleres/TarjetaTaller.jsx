@@ -59,13 +59,6 @@ function TarjetaTaller({ taller, barrio, delay, onVer }) {
             <Icono nombre="reloj" />
             <span>{textoHorario(taller)}</span>
           </li>
-
-          {taller.cupo && (
-            <li>
-              <Icono nombre="personas" />
-              <span>Cupo: {taller.cupo} lugares</span>
-            </li>
-          )}
         </ul>
 
         <button

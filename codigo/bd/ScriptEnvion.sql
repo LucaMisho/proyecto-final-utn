@@ -1,3 +1,4 @@
+SET client_encoding TO 'UTF8';
 -- Base de datos del proyecto Envion / Barrio Cultura
 -- Las inscripciones son registradas por administradores desde el sistema.
 CREATE DATABASE envion_quequen;
@@ -67,15 +68,54 @@ CREATE TABLE IF NOT EXISTS novedades (
 -- ==========================================
 -- La ficha del alumno ya no depende de una cuenta de usuario.
 CREATE TABLE alumno (
-    id_alumno          INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    nombre             VARCHAR(100) NOT NULL,
-    apellido           VARCHAR(100) NOT NULL,
-	dni 			   VARCHAR(20) NOT NULL UNIQUE,
-    telefono           VARCHAR(30),
-    tiene_beca         BOOLEAN NOT NULL DEFAULT FALSE,
-    estudios_completos BOOLEAN NOT NULL DEFAULT FALSE,
-    colegio            VARCHAR(150),
-    fecha_nacimiento   DATE
+    id_alumno              INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    nombre                 VARCHAR(100) NOT NULL,
+    apellido               VARCHAR(100) NOT NULL,
+    dni                    VARCHAR(20) NOT NULL UNIQUE,
+    telefono               VARCHAR(30),
+    tiene_beca             BOOLEAN NOT NULL DEFAULT FALSE,
+    estudios_completos     BOOLEAN NOT NULL DEFAULT FALSE,
+    colegio                VARCHAR(150),
+    fecha_nacimiento       DATE,
+    genero                 VARCHAR(20),
+    -- Solicitud de aspirante
+    direccion              VARCHAR(200),
+    barrio_residencia      VARCHAR(100),
+    localidad              VARCHAR(100),
+    escolarizado           BOOLEAN,
+    situacion_social       TEXT,
+    -- Sistema Envión: pestaña General
+    fecha_inicio_actividad DATE,
+    relacion_jefe_hogar    VARCHAR(30),
+    origen_tipo            VARCHAR(50),
+    origen_servicio        VARCHAR(100),
+    origen_profesional     VARCHAR(150),
+    origen_motivo          TEXT,
+    -- Sistema Envión: pestaña Educación
+    nivel_escolar          VARCHAR(30),
+    anio_escolar           VARCHAR(20),
+    percibe_auh            BOOLEAN,
+    motivo_no_estudia      TEXT,
+    nivel_ultimo_completo  VARCHAR(30),
+    anio_ultimo_completo   VARCHAR(20)
+);
+
+-- ==========================================
+-- RESPONSABLE ADULTO
+-- ==========================================
+-- Cada alumno tiene un solo responsable adulto. La API no deja crear un alumno sin él.
+CREATE TABLE responsable_adulto (
+    id_responsable   INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    id_alumno        INTEGER NOT NULL UNIQUE,
+    nombre_apellido  VARCHAR(150) NOT NULL,
+    telefono         VARCHAR(30) NOT NULL,
+    domicilio        VARCHAR(200),
+    dni              VARCHAR(20) NOT NULL,
+    parentesco       VARCHAR(50) NOT NULL,
+    fecha_nacimiento DATE,
+    CONSTRAINT fk_responsable_alumno
+        FOREIGN KEY (id_alumno) REFERENCES alumno(id_alumno)
+        ON UPDATE CASCADE ON DELETE CASCADE
 );
 
 -- ==========================================
@@ -121,7 +161,7 @@ CREATE TABLE taller (
     edad_minima      SMALLINT,
     edad_maxima      SMALLINT,
     id_barrio        INTEGER NOT NULL,
-	cupo INTEGER NOT NULL CHECK (cupo > 0),
+	cupo INTEGER CHECK (cupo > 0),
     equipo_disponible TEXT,
     estado           VARCHAR(30) NOT NULL DEFAULT 'activo',
     imagen           TEXT,
@@ -197,12 +237,12 @@ CREATE TABLE asistencia (
 -- ==========================================
 CREATE TABLE seguimiento (
     id_seguimiento INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    id_personal    INTEGER NOT NULL,
+    id_usuario     INTEGER NOT NULL,
     id_alumno      INTEGER NOT NULL,
     fecha          DATE NOT NULL DEFAULT CURRENT_DATE,
     observacion    TEXT NOT NULL,
-    CONSTRAINT fk_seguimiento_personal
-        FOREIGN KEY (id_personal) REFERENCES personal(id_personal)
+    CONSTRAINT fk_seguimiento_usuario
+        FOREIGN KEY (id_usuario) REFERENCES usuario(id_usuario)
         ON UPDATE CASCADE ON DELETE RESTRICT,
     CONSTRAINT fk_seguimiento_alumno
         FOREIGN KEY (id_alumno) REFERENCES alumno(id_alumno)
@@ -229,7 +269,7 @@ CREATE TABLE red_social (
 -- ==========================================
 CREATE INDEX idx_sugerencia_usuario ON sugerencia(id_usuario);
 CREATE INDEX idx_seguimiento_alumno ON seguimiento(id_alumno);
-CREATE INDEX idx_seguimiento_personal ON seguimiento(id_personal);
+CREATE INDEX idx_seguimiento_usuario ON seguimiento(id_usuario);
 CREATE INDEX idx_inscripcion_taller ON inscripcion(id_taller);
 CREATE INDEX idx_asistencia_taller_fecha ON asistencia(id_taller, fecha);
 CREATE INDEX idx_actividad_barrio ON actividad(id_barrio);

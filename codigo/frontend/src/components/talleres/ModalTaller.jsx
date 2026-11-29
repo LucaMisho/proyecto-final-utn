@@ -149,14 +149,6 @@ function ModalTaller({ taller, barrio, alCerrar }) {
               <dd>{textoEdades(taller.edad_minima, taller.edad_maxima)}</dd>
             </div>
 
-            {taller.cupo ? (
-              <div>
-                <Icono nombre="personas" />
-                <dt>Cupo</dt>
-                <dd>{taller.cupo} lugares</dd>
-              </div>
-            ) : null}
-
             {esVerdadero(taller.equipo_disponible) && (
               <div>
                 <Icono nombre="equipo" />

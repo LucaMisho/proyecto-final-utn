@@ -2,7 +2,7 @@ const bcrypt = require("bcryptjs");
 const usuarioRepositorio = require("../data/usuarios.repositorio");
 const { ErrorNoEncontrado, ErrorDeDatos } = require("./errores");
 
-const ROLES = ["USUARIO", "PERSONAL", "ADMINISTRADOR"];
+const ROLES = ["USUARIO", "TALLERISTA", "PERSONAL", "ADMINISTRADOR"];
 
 // La clave puede llegar como "contrasena" o "contraseña"
 function leerClave(datos) {

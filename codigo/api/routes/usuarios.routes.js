@@ -8,7 +8,7 @@ const { autenticarToken, autorizarRol } = require("../middleware/autenticacion")
 router.get("/", autenticarToken, autorizarRol("ADMINISTRADOR"), usuarioController.listar);
 
 // Obtener usuarios con rol PERSONAL
-router.get("/personal", autenticarToken, autorizarRol("ADMINISTRADOR"), usuarioController.listarPersonal);
+router.get("/personal", autenticarToken, autorizarRol("PERSONAL", "ADMINISTRADOR"), usuarioController.listarPersonal);
 
 router.get("/:id", autenticarToken, usuarioController.obtenerPorId);
 router.post("/", autenticarToken, autorizarRol("ADMINISTRADOR"), usuarioController.crear);

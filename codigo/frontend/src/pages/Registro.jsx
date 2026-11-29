@@ -3,6 +3,7 @@ import { useState, useEffect, useRef } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import "../styles/Login.css";
 import "../styles/Registro.css";
+import useTitulo from "../hooks/useTitulo";
 import logo from "../assets/logo.png";
 
 const LARGO_MINIMO_CLAVE = 8;
@@ -10,6 +11,8 @@ const EMAIL_VALIDO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MENSAJE_LOGIN = "Cuenta creada. Ya podés iniciar sesión.";
 
 function Registro() {
+  useTitulo("Crear cuenta");
+
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [clave, setClave] = useState("");
@@ -26,6 +29,7 @@ function Registro() {
 
   const navigate = useNavigate();
   const modalRef = useRef(null);
+  const accionAvisoRef = useRef(null);
 
   // Cerrar el modal con Escape y controlar el foco.
   useEffect(() => {
@@ -56,6 +60,11 @@ function Registro() {
 
     return () => clearTimeout(t);
   }, [exito, navigate]);
+
+  // Al aparecer el aviso, el foco pasa al botón para que lo lea el lector de pantalla
+  useEffect(() => {
+    if (aviso) accionAvisoRef.current?.focus();
+  }, [aviso]);
 
   function cerrarAviso() {
     if (exito) {
@@ -151,7 +160,7 @@ function Registro() {
   }
 
   return (
-    <main className="login-pagina registro-pagina">
+    <div className="login-pagina registro-pagina">
       <section className="login-layout registro-layout">
 
         {/* PANEL IZQUIERDO */}
@@ -325,8 +334,9 @@ function Registro() {
         <div
           className="registro-aviso-overlay"
           role="alertdialog"
-          aria-live="assertive"
+          aria-modal="true"
           aria-labelledby="registro-aviso-titulo"
+          aria-describedby="registro-aviso-texto"
         >
           <div
             className={`registro-aviso ${
@@ -359,11 +369,12 @@ function Registro() {
 
               <h2 id="registro-aviso-titulo">{aviso.titulo}</h2>
 
-              <p>{aviso.texto}</p>
+              <p id="registro-aviso-texto">{aviso.texto}</p>
 
               <button
                 type="button"
                 className="registro-aviso-accion"
+                ref={accionAvisoRef}
                 onClick={cerrarAviso}
               >
                 {exito ? "Iniciar sesión ahora" : "Entendido"}
@@ -643,7 +654,7 @@ function Registro() {
           </section>
         </div>
       )}
-    </main>
+    </div>
   );
 }
 

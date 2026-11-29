@@ -19,7 +19,7 @@ async function obtenerTaller(id) {
 
 //crearTaller()
 async function crearTaller(datos) {
-    for (const campo of ["nombre", "id_barrio", "cupo"]) {
+    for (const campo of ["nombre", "id_barrio"]) {
         if (datos[campo] === undefined || datos[campo] === null || String(datos[campo]).trim() === "") {
             throw new ErrorDeDatos(`El campo ${campo} es obligatorio`);
         }
@@ -36,7 +36,7 @@ async function actualizarTaller(id, datos) {
         throw new ErrorNoEncontrado("Taller no encontrado");
     }
 
-    for (const campo of ["nombre", "id_barrio", "cupo"]) {
+    for (const campo of ["nombre", "id_barrio"]) {
         if (datos[campo] === undefined || datos[campo] === null || String(datos[campo]).trim() === "") {
             throw new ErrorDeDatos(`El campo ${campo} es obligatorio`);
         }

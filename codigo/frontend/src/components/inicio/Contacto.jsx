@@ -38,12 +38,12 @@ function Contacto() {
 
           <div className="contacto-mapa">
             <iframe
-              src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3120.623506310575!2d-58.75162152517258!3d-38.54244607180188!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x958fbd9d4919f24d%3A0xdf65d6585705688a!2sC.%2053%20%26%20C.%2084%2C%20B7630%20Necochea%2C%20Provincia%20de%20Buenos%20Aires!5e0!3m2!1ses-419!2sar!4v1794815969521!5m2!1ses-419!2sar">
+              src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3120.623506310575!2d-58.75162152517258!3d-38.54244607180188!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x958fbd9d4919f24d%3A0xdf65d6585705688a!2sC.%2053%20%26%20C.%2084%2C%20B7630%20Necochea%2C%20Provincia%20de%20Buenos%20Aires!5e0!3m2!1ses-419!2sar!4v1794815969521!5m2!1ses-419!2sar"
               title="Ubicación de Barrio Cultura"
               loading="lazy"
               referrerPolicy="no-referrer-when-downgrade"
               allowFullScreen
-            </iframe>
+            ></iframe>
           </div>
         </article>
 

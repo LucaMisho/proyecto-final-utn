@@ -37,6 +37,7 @@ export default function Inicio() {
 
   return (
     <>
+      <h1 className="sr-only">Barrio Cultura · Envión Quequén</h1>
       <Carrusel />
         <ResumenAdmin />
         <QuienesSomos />

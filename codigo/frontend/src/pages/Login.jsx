@@ -85,7 +85,7 @@ function Login() {
   }
 
   return (
-    <main className="login-pagina">
+    <div className="login-pagina">
       <section className="login-layout">
 
         {/* PANEL IZQUIERDO */}
@@ -215,7 +215,7 @@ function Login() {
 
         </div>
       </section>
-    </main>
+    </div>
   );
 }
 

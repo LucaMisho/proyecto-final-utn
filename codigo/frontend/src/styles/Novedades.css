@@ -104,7 +104,8 @@
   text-align: center;
 }
 
-.novedades h2 {
+.novedades h2,
+.novedades-pagina h1 {
   color: #FFFFFF;
   font-size: 30px;
   font-weight: 700;
@@ -114,7 +115,8 @@
 
 /* Barra decorativa */
 
-.novedades-encabezado h2::after {
+.novedades-encabezado h2::after,
+.novedades-encabezado h1::after {
   content: "";
   display: block;
   width: 56px;

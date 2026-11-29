@@ -330,3 +330,20 @@
   border-radius: 12px;
   background: #fff;
 }
+.admin-seccion {
+  margin: 0 0 18px;
+  padding: 12px 14px 2px;
+  border: 2px solid #C9A3C9;
+  border-radius: 10px;
+}
+
+.admin-seccion legend {
+  padding: 0 8px;
+  color: #720072;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.admin-campo textarea {
+  resize: vertical;
+}
