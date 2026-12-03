@@ -50,6 +50,19 @@ INSERT INTO alumno (nombre, apellido, dni, telefono, tiene_beca, estudios_comple
 ('Milagros', 'Castro',   '44890123', '2262-501008', FALSE, TRUE,  'EES N° 3 Necochea');
 
 -- ==========================================
+-- RESPONSABLE ADULTO  (datos inventados, uno por alumno)
+-- ==========================================
+INSERT INTO responsable_adulto (id_alumno, nombre_apellido, telefono, domicilio, dni, parentesco, fecha_nacimiento) VALUES
+((SELECT id_alumno FROM alumno WHERE dni = '45123456'), 'Laura Martinez',  '2262-601001', 'Calle 520 Nº 1100, Quequen', '20111001', 'Madre',  '1985-03-12'),
+((SELECT id_alumno FROM alumno WHERE dni = '46234567'), 'Jorge Suarez',    '2262-601002', 'Calle 530 Nº 850, Quequen',  '20111002', 'Padre',  '1982-07-25'),
+((SELECT id_alumno FROM alumno WHERE dni = '44345678'), 'Marta Romero',    '2262-601003', 'Calle 548 Nº 300, Quequen',  '20111003', 'Abuela', '1960-11-02'),
+((SELECT id_alumno FROM alumno WHERE dni = '45456789'), 'Silvia Acosta',   '2262-601004', 'Calle 560 Nº 210, Quequen',  '20111004', 'Madre',  '1988-01-30'),
+((SELECT id_alumno FROM alumno WHERE dni = '43567890'), 'Ricardo Benitez', '2262-601005', 'Calle 574 Nº 640, Quequen',  '20111005', 'Padre',  '1979-09-18'),
+((SELECT id_alumno FROM alumno WHERE dni = '46678901'), 'Patricia Molina', '2262-601006', 'Calle 510 Nº 95, Quequen',   '20111006', 'Tia',    '1984-05-06'),
+((SELECT id_alumno FROM alumno WHERE dni = '45789012'), 'Andrea Herrera',  '2262-601007', 'Calle 502 Nº 1500, Quequen', '20111007', 'Madre',  '1987-12-21'),
+((SELECT id_alumno FROM alumno WHERE dni = '44890123'), 'Hugo Castro',     '2262-601008', 'Calle 515 Nº 770, Quequen',  '20111008', 'Padre',  '1981-04-14');
+
+-- ==========================================
 -- PERSONAL  (vinculado a usuarios; se requiere crear primero el usuario
 -- ==========================================
 INSERT INTO personal (id_usuario, nombre, apellido, dni, telefono, funcion) VALUES
@@ -130,14 +143,14 @@ INSERT INTO asistencia (id_alumno, id_taller, fecha, presente) VALUES
 -- ==========================================
 -- SEGUIMIENTO  (el personal se identifica por su dni)
 -- ==========================================
-INSERT INTO seguimiento (id_personal, id_alumno, fecha, observacion) VALUES
-((SELECT id_personal FROM personal WHERE dni = '29333444'),
+INSERT INTO seguimiento (id_usuario, id_alumno, fecha, observacion) VALUES
+((SELECT id_usuario FROM personal WHERE dni = '29333444'),
  (SELECT id_alumno FROM alumno WHERE dni = '45123456'), '2026-09-10', 'Mejora la participacion en grupo; se reforzara el apoyo escolar.'),
-((SELECT id_personal FROM personal WHERE dni = '30111222'),
+((SELECT id_usuario FROM personal WHERE dni = '30111222'),
  (SELECT id_alumno FROM alumno WHERE dni = '44345678'), '2026-09-24', 'Faltas reiteradas en las ultimas semanas; se contacta a la familia.'),
-((SELECT id_personal FROM personal WHERE dni = '31222333'),
+((SELECT id_usuario FROM personal WHERE dni = '31222333'),
  (SELECT id_alumno FROM alumno WHERE dni = '46234567'), '2026-10-01', 'Muy buen desempeno en musica; se propone para la muestra de cierre.'),
-((SELECT id_personal FROM personal WHERE dni = '29333444'),
+((SELECT id_usuario FROM personal WHERE dni = '29333444'),
  (SELECT id_alumno FROM alumno WHERE dni = '45456789'), '2026-10-15', 'Entrevista inicial realizada. Sin observaciones relevantes.');
 
 -- ==========================================

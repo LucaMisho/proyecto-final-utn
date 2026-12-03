@@ -43,6 +43,20 @@ function TablaAdmin({
   alCambiar(recurso.clave);
 }
 
+ async function importar(lista) {
+  const resultado = await ejecutar(() =>
+    pedir(`${recurso.ruta}/lote`, {
+      metodo: "POST",
+      cuerpo: { alumnos: lista },
+      token,
+    })
+  );
+
+  avisar(`Se importaron ${resultado?.importados ?? lista.length} alumnos.`, "exito");
+  setImportando(false);
+  alCambiar(recurso.clave);
+}
+
   function textoDeCelda(fila, columna) {
     const valor = fila[columna.clave];
     if (columna.tipo === "imagen") return "";

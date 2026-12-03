@@ -232,7 +232,7 @@ export default function Perfil() {
         </>
       )}
 
-      {(usuario.rol === "ADMINISTRADOR" || usuario.rol === "PERSONAL") && (
+      {["ADMINISTRADOR", "PERSONAL", "TALLERISTA"].includes(usuario.rol) && (
         <Link to="/admin" className="perfil-salir perfil-admin">
           {usuario.rol === "ADMINISTRADOR" ? "Panel de administración" : "Planilla de asistencias"}
         </Link>

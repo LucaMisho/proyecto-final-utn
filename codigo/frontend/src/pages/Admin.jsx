@@ -21,7 +21,7 @@ function Admin() {
   const navigate = useNavigate();
 
   const [activa, setActiva] = useState(() =>
-    usuario?.rol === "PERSONAL" ? "asistencias" : RECURSOS[0].clave
+    ["PERSONAL", "TALLERISTA"].includes(usuario?.rol) ? "asistencias" : RECURSOS[0].clave
   );
   const [datos, setDatos] = useState(() =>
     Object.fromEntries(RECURSOS.map((r) => [r.clave, ESTADO_INICIAL]))
@@ -30,16 +30,16 @@ function Admin() {
 
   const esAdministrador = usuario?.rol === "ADMINISTRADOR";
   const esPersonal = usuario?.rol === "PERSONAL";
-  const puedeEntrar = esAdministrador || esPersonal;
+  const esTallerista = usuario?.rol === "TALLERISTA";
+  const puedeEntrar = esAdministrador || esPersonal || esTallerista;
 
-  // El administrador ve todas las secciones; el personal solo las que su rol puede usar.
-  const recursosVisibles = useMemo(
-    () =>
-      esAdministrador
-        ? RECURSOS.filter((recurso) => !recurso.oculto)
-        : RECURSOS.filter((recurso) => recurso.personal === "pestana"),
-    [esAdministrador]
-  );
+  // El administrador ve todas las secciones; el personal solo las que su rol puede usar
+  // y el tallerista únicamente la planilla de asistencias.
+  const recursosVisibles = useMemo(() => {
+    if (esAdministrador) return RECURSOS.filter((recurso) => !recurso.oculto);
+    if (esTallerista) return RECURSOS.filter((recurso) => recurso.vista === "planilla");
+    return RECURSOS.filter((recurso) => recurso.personal === "pestana");
+  }, [esAdministrador, esTallerista]);
 
   /*pestaña especial, sin incorporar a recursos, ni cargar desde la API, para imprimir autorizaciones y documentación*/
 const pestanasVisibles = useMemo(
@@ -103,9 +103,9 @@ const pestanasVisibles = useMemo(
     if (!puedeEntrar) return;
     RECURSOS.forEach((r) => {
       const leePersonal = r.personal === "datos" || (r.personal === "pestana" && r.vista !== "planilla");
-      if (esAdministrador || leePersonal) cargar(r.clave);
+      if (esAdministrador || (esPersonal && leePersonal)) cargar(r.clave);
     });
-  }, [puedeEntrar, esAdministrador, cargar]);
+  }, [puedeEntrar, esAdministrador, esPersonal, cargar]);
 
   function alCambiar(clave) {
     cargar(clave);
